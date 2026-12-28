@@ -3,11 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using MinesweeperModAPI;
 using MinesweeperModAPI.Models;
+using System.Globalization;
 
 public sealed class ModBrowser : Mod
 {
     private ModBrowserWindow? window;
     private IDisposable? menuItem;
+    internal static CultureInfo Language;
 
     public override ModInfo Info => new()
     {
@@ -21,6 +23,7 @@ public sealed class ModBrowser : Mod
 
     public override void OnEnable()
     {
+        Language = Context.Language;
         menuItem = Context.AddMenuItem("settings", Info.Name, OpenWindow);
     }
 
@@ -31,7 +34,7 @@ public sealed class ModBrowser : Mod
             if (window is not null)
                 return;
 
-            window = new ModBrowserWindow(Context.ModManager);
+            window = new ModBrowserWindow(Context.ModManager, Language);
 
             window.Closed += (_, _) => window = null;
 

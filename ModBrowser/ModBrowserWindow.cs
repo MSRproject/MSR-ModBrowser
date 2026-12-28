@@ -12,29 +12,41 @@ using System.Resources;
 
 public sealed class ModBrowserWindow : Window
 {
-    private static readonly ResourceManager resources =
-        new("ModBrowser.Localization.Strings", typeof(ModBrowserWindow).Assembly);
-    private static readonly CultureInfo language = GetLanguageCulture();
+    private static readonly ResourceSet DefaultResources =
+    LoadResources("ModBrowser.Localization.Strings.resources");
+
+    private static readonly ResourceSet EnglishResources =
+        LoadResources("ModBrowser.Localization.Strings.en-US.resources");
+
+    private static ResourceSet LoadResources(string name)
+    {
+        var stream = typeof(ModBrowserWindow).Assembly
+            .GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Resource not found: {name}");
+
+        return new ResourceSet(stream);
+    }
 
     private readonly IModManager modManager;
+    private readonly CultureInfo language;
     private readonly StackPanel modList = new()
     {
         Spacing = 8
     };
     private readonly ContentControl pageContent = new();
-    private readonly TextBox searchBox = new()
-    {
-        PlaceholderText = GetText("SearchPlaceholder")
-    };
+    private readonly TextBox searchBox = new();
     private readonly TextBlock countText = new()
     {
         Foreground = Brushes.Gray,
         VerticalAlignment = VerticalAlignment.Center
     };
 
-    public ModBrowserWindow(IModManager modManager)
+    public ModBrowserWindow(IModManager modManager, CultureInfo language)
     {
         this.modManager = modManager;
+        this.language = language;
+
+        searchBox.PlaceholderText = GetText("SearchPlaceholder");
 
         Title = GetText("Title");
         Width = 800;
@@ -313,32 +325,14 @@ public sealed class ModBrowserWindow : Window
         };
     }
 
-    private static string GetText(string name) =>
-        resources.GetString(name, language) ??
-        throw new InvalidOperationException($"Missing localization string '{name}'.");
-
-    private static CultureInfo GetLanguageCulture()
+    private string GetText(string name)
     {
-        string applicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        if (string.IsNullOrWhiteSpace(applicationData))
-        {
-            throw new InvalidOperationException("The local application data directory is unavailable.");
-        }
+        var resourceSet = language.Name == "en-US"
+            ? EnglishResources
+            : DefaultResources;
 
-        string settingsPath = Path.Combine(applicationData, "MinesweeperReborn", "language.txt");
-        string preference = File.Exists(settingsPath)
-            ? File.ReadAllText(settingsPath).Trim()
-            : "System";
-
-        if (preference.Equals("English", StringComparison.OrdinalIgnoreCase))
-            return CultureInfo.GetCultureInfo("en-US");
-        if (preference.Equals("Hungarian", StringComparison.OrdinalIgnoreCase))
-            return CultureInfo.GetCultureInfo("hu-HU");
-        if (!preference.Equals("System", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException($"Invalid language preference in '{settingsPath}'.");
-
-        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"
-            ? CultureInfo.GetCultureInfo("en-US")
-            : CultureInfo.GetCultureInfo("hu-HU");
+        return resourceSet.GetString(name)
+            ?? throw new InvalidOperationException(
+                $"Missing localization string '{name}' for '{language.Name}'.");
     }
 }

@@ -12,4 +12,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\Strings.en-US.resx">
+      <WithCulture>false</WithCulture>
+      <LogicalName>ModBrowser.Localization.Strings.en-US.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>
