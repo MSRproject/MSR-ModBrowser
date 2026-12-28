@@ -15,7 +15,7 @@ public sealed class ModBrowser : Mod
     {
         Id = "mod.vgeri.modbrowser",
         Name = "Mod Browser",
-        Version = "1.0.3",
+        Version = "1.0.4",
         Author = "vgeri108",
         LicenceType = "MIT",
         LicenceInfo = "https://opensource.org/license/mit/"
